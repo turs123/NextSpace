@@ -1,0 +1,18 @@
+@font-face {
+    font-family: 'MADEOkine';
+    src: url('fonts/MADEOkineSansPERSONALUSE-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'MADEOkine';
+    src: url('fonts/MADEOkineSansPERSONALUSE-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'MADEOkine';
+    src: url('fonts/MADEOkineSansPERSONALUSE-Light.otf') format('opentype');
+    font-weight: 300;
+    font-style: normal;
+}
