@@ -11,9 +11,9 @@ class CartController extends Controller
     public function index(Request $request)
     {
         if (!session()->has('username')) {
-        return $request->ajax()
-            ? response()->json(['message' => 'Unauthenticated'], 401)
-            : back();
+            return $request->ajax()
+                ? response()->json(['message' => 'Unauthenticated'], 401)
+                : back()->with('error', 'Silakan login terlebih dahulu untuk menambah keranjang.');
         }
 
         $cart = session()->get('cart', []);
@@ -27,6 +27,9 @@ class CartController extends Controller
                 if ($qtySekarang < $prod->stok) {
                     $cart[$id] = $qtySekarang + 1;
                     session()->put('cart', $cart);
+                    session()->flash('success', 'Produk berhasil ditambahkan ke keranjang!');
+                } else {
+                    session()->flash('error', 'Stok produk tidak mencukupi.');
                 }
             }
         }
@@ -40,11 +43,12 @@ class CartController extends Controller
                     unset($cart[$id]);
                 }
                 session()->put('cart', $cart);
+                session()->flash('success', 'Jumlah produk di keranjang diperbarui.');
             }
         }
 
-            if ($request->ajax()) {
-        return response()->json(['ok' => true]);
+        if ($request->ajax()) {
+            return response()->json(['ok' => true]);
         }
 
         return back();
@@ -56,12 +60,12 @@ class CartController extends Controller
         $username = session('username');
 
         if (empty($cart) || !$username) {
-            return back();
+            return back()->with('error', 'Keranjang kosong atau Anda belum login.');
         }
 
         $user = DB::table('users')->where('username', $username)->first();
         if (!$user) {
-            return back();
+            return back()->with('error', 'Data pengguna tidak ditemukan.');
         }
 
         $lastOrder = DB::table('orders')->orderBy('id_order', 'desc')->first();
@@ -85,7 +89,7 @@ class CartController extends Controller
         }
 
         if (empty($items)) {
-            return back();
+            return back()->with('error', 'Stok produk tidak mencukupi untuk checkout.');
         }
 
         DB::table('orders')->insert([
@@ -114,6 +118,6 @@ class CartController extends Controller
 
         session()->forget('cart');
 
-        return back();
+        return back()->with('success', 'Checkout berhasil! Pesanan ' . $idOrder . ' telah dibuat.');
     }
 }
