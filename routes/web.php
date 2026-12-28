@@ -1,20 +1,24 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::view('/admin/login', 'admin.login')->name('login');
+
+// Hanya untuk uji tampilan, ganti dengan Auth::attempt
+Route::post('/admin/login', function (Request $request) {
+    $request->validate(['email' => 'required|email', 'password' => 'required']);
+    return redirect('/admin/dashboard');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+foreach (['dashboard', 'produk', 'pesanan', 'distributor', 'laporan'] as $page) {
+    Route::view("/admin/$page", "admin.$page");
+}
+Route::view('/admin/produk/tambah', 'admin.produk-tambah');
+Route::view('/admin/pesanan/detail', 'admin.pesanan-detail');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-require __DIR__.'/auth.php';
+Route::view('/distributor/login', 'distributor.login');
+foreach (['dashboard', 'katalog', 'keranjang', 'pesanan', 'tagihan'] as $page) {
+    Route::view("/distributor/$page", "distributor.$page");
+}
+Route::view('/distributor/katalog/detail', 'distributor.produk-detail');
