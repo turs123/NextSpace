@@ -197,4 +197,36 @@ class DistributorOrderController extends Controller
             'order'   => $updatedOrder,
         ]);
     }
+
+    public function apiSummary()
+    {
+        $counts = DB::table('orders')
+            ->select('status', DB::raw('COUNT(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $summary = [
+            'total'     => (int) array_sum($counts->all()),
+            'pending'   => (int) ($counts['pending'] ?? 0),
+            'paid'      => (int) ($counts['paid'] ?? 0),
+            'shipped'   => (int) ($counts['shipped'] ?? 0),
+            'completed' => (int) ($counts['completed'] ?? 0),
+            'cancelled' => (int) ($counts['cancelled'] ?? 0),
+        ];
+
+        $revenue = [
+            'all_orders'      => (float) DB::table('orders')->sum('total_harga'),
+            'active_pipeline' => (float) DB::table('orders')
+                ->whereIn('status', ['pending', 'paid', 'shipped', 'completed'])
+                ->sum('total_harga'),
+            'completed_only'  => (float) DB::table('orders')
+                ->where('status', 'completed')
+                ->sum('total_harga'),
+        ];
+
+        return response()->json([
+            'summary' => $summary,
+            'revenue' => $revenue,
+        ]);
+    }
 }
