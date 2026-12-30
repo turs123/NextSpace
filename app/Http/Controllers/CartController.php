@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
     public function index(Request $request)
     {
-        if (!session()->has('username')) {
-        return $request->ajax()
-            ? response()->json(['message' => 'Unauthenticated'], 401)
-            : back();
+        if (!Auth::check()) {
+            return $request->ajax()
+                ? response()->json(['message' => 'Unauthenticated'], 401)
+                : redirect()->route('login');
         }
 
         $cart = session()->get('cart', []);
@@ -43,30 +44,25 @@ class CartController extends Controller
             }
         }
 
-            if ($request->ajax()) {
-        return response()->json(['ok' => true]);
+        if ($request->ajax()) {
+            return response()->json([
+                'ok' => true,
+                'cart' => $cart,
+                'total_items' => array_sum($cart),
+            ]);
         }
 
         return back();
     }
 
-    public function checkout()
+    public function checkout(Request $request)
     {
         $cart = session()->get('cart', []);
-        $username = session('username');
+        $user = Auth::user();
 
-        if (empty($cart) || !$username) {
-            return back();
+        if (empty($cart) || !$user) {
+            return back()->with('error', 'Keranjang masih kosong.');
         }
-
-        $user = DB::table('users')->where('username', $username)->first();
-        if (!$user) {
-            return back();
-        }
-
-        $lastOrder = DB::table('orders')->orderBy('id_order', 'desc')->first();
-        $nextOrderNum = $lastOrder ? ((int) substr($lastOrder->id_order, 3)) + 1 : 1;
-        $idOrder = 'ORD' . str_pad($nextOrderNum, 3, '0', STR_PAD_LEFT);
 
         $grandTotal = 0;
         $items = [];
@@ -79,41 +75,71 @@ class CartController extends Controller
                 $items[] = [
                     'product' => $prod,
                     'qty' => $qty,
+                    'harga_satuan' => $prod->harga,
                     'subtotal' => $subtotal,
                 ];
             }
         }
 
         if (empty($items)) {
-            return back();
+            return back()->with('error', 'Stok produk tidak mencukupi.');
         }
 
-        DB::table('orders')->insert([
-            'id_order' => $idOrder,
-            'id_user' => $user->id_user,
-            'tgl_order' => now(),
-            'grandtotal' => $grandTotal,
-        ]);
+        $userId = $user->id_user ?? $user->user_id ?? $user->id;
 
-        $lastDetail = DB::table('order_details')->orderBy('id_detail', 'desc')->first();
-        $nextDetailNum = $lastDetail ? ((int) substr($lastDetail->id_detail, 3)) + 1 : 1;
+        $alamatPengiriman = $request->input('alamat_pengiriman')
+            ?: ($user->alamat ?? $user->address ?? 'Belum diisi');
 
-        foreach ($items as $item) {
-            $idDetail = 'DTL' . str_pad($nextDetailNum++, 3, '0', STR_PAD_LEFT);
+        $noHpPenerima = $request->input('no_hp_penerima')
+            ?: ($user->no_hp ?? $user->phone ?? null);
 
-            DB::table('order_details')->insert([
-                'id_detail' => $idDetail,
-                'id_order' => $idOrder,
-                'id_product' => $item['product']->id_product,
-                'qty' => $item['qty'],
-                'subtotal' => $item['subtotal'],
+        $catatan = $request->input('catatan');
+
+        DB::transaction(function () use (
+            $userId,
+            $grandTotal,
+            $items,
+            $alamatPengiriman,
+            $noHpPenerima,
+            $catatan
+        ) {
+            $lastOrder = DB::table('orders')->orderBy('id', 'desc')->first();
+            $nextOrderNum = $lastOrder ? ($lastOrder->id + 1) : 1;
+            $orderNumber = 'ORD-' . now()->format('Ymd') . '-' . str_pad($nextOrderNum, 4, '0', STR_PAD_LEFT);
+
+            $now = now();
+
+            $orderId = DB::table('orders')->insertGetId([
+                'user_id' => (string) $userId,
+                'order_number' => $orderNumber,
+                'total_harga' => $grandTotal,
+                'status' => 'pending',
+                'alamat_pengiriman' => $alamatPengiriman,
+                'no_hp_penerima' => $noHpPenerima,
+                'catatan' => $catatan,
+                'created_at' => $now,
+                'updated_at' => $now,
             ]);
 
-            $item['product']->decrement('stok', $item['qty']);
-        }
+            foreach ($items as $item) {
+                $productId = $item['product']->id ?? $item['product']->id_product;
+
+                DB::table('order_details')->insert([
+                    'order_id' => $orderId,
+                    'product_id' => $productId,
+                    'qty' => $item['qty'],
+                    'harga_satuan' => $item['harga_satuan'],
+                    'subtotal' => $item['subtotal'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+                $item['product']->decrement('stok', $item['qty']);
+            }
+        });
 
         session()->forget('cart');
 
-        return back();
+        return back()->with('success', 'Checkout berhasil!');
     }
 }
