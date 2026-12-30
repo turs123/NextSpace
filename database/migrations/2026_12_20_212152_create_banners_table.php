@@ -15,7 +15,6 @@ return new class extends Migration
         $table->string('id_banner', 10)->primary();
         $table->string('judul', 150);
         $table->string('gambar', 255);
-        $table->string('link', 255)->nullable();
         $table->boolean('is_active')->default(true);
         $table->timestamps();
     });
