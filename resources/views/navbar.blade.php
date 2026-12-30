@@ -18,14 +18,24 @@
         <a href="{{ url('/homepage') }}" class="text-3xl font-bold text-next-900 tracking-tight shrink-0">
             NextSpace<span class="text-gray-400">.</span>
         </a>
-        <div class="flex-1 max-w-2xl hidden md:flex">
-            <div class="relative w-full">
-                <input type="text" placeholder="Cari gadget, laptop, atau komponen PC..." class="w-full bg-next-100 text-gray-700 rounded-full py-3 pl-6 pr-12 focus:outline-none focus:ring-2 focus:ring-gray-300 transition">
-                <button class="absolute right-2 top-1.5 p-2 bg-next-900 text-white rounded-full hover:bg-gray-800 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </button>
-            </div>
-        </div>
+        <form action="{{ url('/catalog') }}" method="GET" class="relative w-full flex">
+            <input
+                type="text"
+                name="q"
+                value="{{ request('q') }}"
+                placeholder="Cari gadget, laptop, atau komponen PC..."
+                class="w-full bg-next-100 text-gray-700 rounded-full py-3 pl-6 pr-12 focus:outline-none focus:ring-2 focus:ring-gray-300 transition"
+            >
+            <button
+                type="submit"
+                aria-label="Cari produk"
+                class="absolute right-2 top-1.5 p-2 bg-next-900 text-white rounded-full hover:bg-gray-800 transition cursor-pointer"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </button>
+        </form>
         <div class="flex items-center gap-5 shrink-0">
             <div class="relative" id="cartWrapper">
                 <button type="button" onclick="toggleCartPopover()" class="text-gray-700 hover:text-next-900 transition flex items-center gap-2 cursor-pointer p-1">
