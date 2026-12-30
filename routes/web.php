@@ -69,4 +69,5 @@ Route::middleware(['auth'])->prefix('distributor')->name('distributor.')->group(
 
 Route::middleware(['auth'])->prefix('api/distributor')->name('api.distributor.')->group(function () {
     Route::get('/orders', [DistributorOrderController::class, 'apiIndex'])->name('orders.index');
+    Route::get('/orders/{id}', [DistributorOrderController::class, 'apiShow'])->name('orders.show');
 });

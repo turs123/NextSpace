@@ -50,9 +50,9 @@ class DistributorOrderController extends Controller
         abort_if(! $order, 404);
 
         $items = DB::table('order_details')
-            ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
+            ->leftJoin('products', 'order_details.product_id', '=', 'products.id_product')
             ->where('order_details.order_id', $order->id)
-            ->select('order_details.*', 'products.name as product_name')
+            ->select('order_details.*', 'products.nama_produk as product_name')
             ->get();
 
         return view('distributor.orders.show', compact('order', 'items'));
@@ -111,6 +111,38 @@ class DistributorOrderController extends Controller
             'filter_status' => $status,
             'summary'       => $summary,
             'data'          => $orders,
+        ]);
+    }
+
+    public function apiShow($id)
+    {
+        $order = DB::table('orders')
+            ->leftJoin('users', 'orders.user_id', '=', 'users.id_user')
+            ->where('orders.id', $id)
+            ->select(
+                'orders.*',
+                'users.email as customer_email'
+            )
+            ->first();
+
+        if (! $order) {
+            return response()->json([
+                'message' => 'Pesanan tidak ditemukan.',
+            ], 404);
+        }
+
+        $items = DB::table('order_details')
+            ->leftJoin('products', 'order_details.product_id', '=', 'products.id_product')
+            ->where('order_details.order_id', $order->id)
+            ->select(
+                'order_details.*',
+                'products.nama_produk'
+            )
+            ->get();
+
+        return response()->json([
+            'order' => $order,
+            'items' => $items,
         ]);
     }
 }
