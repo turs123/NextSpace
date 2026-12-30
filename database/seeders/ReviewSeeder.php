@@ -9,22 +9,26 @@ class ReviewSeeder extends Seeder
 {
     public function run(): void
     {
+        $now = now();
+
         DB::table('reviews')->insert([
             [
-                'user_id' => 2,
-                'product_id' => 1,
+                'id_review' => 'REV001',
+                'id_product' => 'PRD001',
+                'id_user' => 'USR002',
                 'rating' => 5,
                 'komentar' => 'Barang sesuai deskripsi, kualitas sangat bagus!',
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
-                'user_id' => 3,
-                'product_id' => 1,
+                'id_review' => 'REV002',
+                'id_product' => 'PRD001',
+                'id_user' => 'USR003',
                 'rating' => 4,
                 'komentar' => 'Pengiriman cepat dan packing rapi.',
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
         ]);
     }

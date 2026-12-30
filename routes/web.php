@@ -2,8 +2,20 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\ProfileController;
 
-Route::view('/admin/login', 'admin.login')->name('login');
+Route::view('/admin/login', 'admin.login')->name('admin.login');
+
+// Auth User
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/register', [RegisteredUserController::class, 'store']);
+
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+});
 
 // Hanya untuk uji tampilan, ganti dengan Auth::attempt
 Route::post('/admin/login', function (Request $request) {
@@ -22,3 +34,14 @@ foreach (['dashboard', 'katalog', 'keranjang', 'pesanan', 'tagihan'] as $page) {
     Route::view("/distributor/$page", "distributor.$page");
 }
 Route::view('/distributor/katalog/detail', 'distributor.produk-detail');
+
+// User
+Route::middleware('auth')->group(function () {
+    Route::view('/dashboard', 'dashboard')->name('dashboard');
+
+    Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
