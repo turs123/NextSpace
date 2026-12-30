@@ -1,5 +1,5 @@
 <div id="cartConfig" hidden
-     data-logged-in="{{ session()->has('username') ? '1' : '0' }}"
+     data-logged-in="{{ auth()->check() ? '1' : '0' }}"
      data-cart-url="{{ url('/cart') }}"
      data-csrf="{{ csrf_token() }}"></div>
 
@@ -68,7 +68,7 @@
                                     <span class="text-xs text-gray-500">Total Pembayaran</span>
                                     <span class="text-base font-bold text-next-900">Rp {{ number_format($cartGrandTotal, 0, ',', '.') }}</span>
                                 </div>
-                                @if (session()->has('username'))
+                                @auth
                                     <form action="{{ url('/cart/checkout') }}" method="POST">
                                         @csrf
                                         <button type="submit" name="checkout" class="w-full bg-next-900 text-white text-xs font-bold py-3 rounded-xl hover:bg-gray-800 transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
@@ -80,7 +80,7 @@
                                     <button type="button" onclick="toggleCartPopover(); openAuthModal();" class="w-full bg-next-900 text-white text-xs font-bold py-3 rounded-xl hover:bg-gray-800 transition cursor-pointer">
                                         Masuk untuk Checkout
                                     </button>
-                                @endif
+                                @endauth
                             </div>
                         @else
                             <div class="py-8 text-center">
@@ -92,27 +92,30 @@
                 </div>
             </div>
 
-            @if (session()->has('username'))
+            @auth
                 <div class="hidden md:flex items-center gap-3">
-                    @if (session('role') === 'admin')
-                        <a href="{{ url('/admin') }}" class="text-xs font-bold bg-next-900 text-white px-3.5 py-2 rounded-full hover:bg-gray-800 transition">
+                    @if (auth()->user()->role === 'admin')
+                        <a href="{{ url('/admin/dashboard') }}" class="text-xs font-bold bg-next-900 text-white px-3.5 py-2 rounded-full hover:bg-gray-800 transition">
                             Admin Panel
                         </a>
                     @endif
-                    <div class="flex items-center gap-2 text-sm font-bold text-next-900 bg-next-100 px-3.5 py-1.5 rounded-full">
+                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 text-sm font-bold text-next-900 bg-next-100 px-3.5 py-1.5 rounded-full">
                         <i class="ph-fill ph-user-circle text-xl"></i>
-                        <span>{{ session('username') }}</span>
-                    </div>
-                    <a href="{{ url('/logout') }}" onclick="return confirm('Keluar dari akun?')" title="Keluar" class="text-gray-400 hover:text-red-600 transition p-1">
-                        <i class="ph ph-sign-out text-xl"></i>
+                        <span>{{ auth()->user()->name ?? auth()->user()->username }}</span>
                     </a>
+                    <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Keluar dari akun?')" class="inline">
+                        @csrf
+                        <button type="submit" title="Keluar" class="text-gray-400 hover:text-red-600 transition p-1 cursor-pointer">
+                            <i class="ph ph-sign-out text-xl"></i>
+                        </button>
+                    </form>
                 </div>
             @else
                 <button onclick="openAuthModal()" class="hidden md:flex items-center gap-2 text-gray-700 hover:text-next-900 font-medium transition cursor-pointer">
                     <i class="ph ph-user-circle text-2xl"></i>
                     <span>Masuk</span>
                 </button>
-            @endif
+            @endauth
         </div>
     </div>
 </header>
@@ -134,7 +137,7 @@
                 <div class="border-t border-gray-100 my-1"></div>
                 @foreach ($navCategories as $cat)
                     <a href="{{ url('/catalog?kategori[]=' . $cat->id_category) }}" class="flex items-center justify-between px-5 py-2.5 text-sm text-gray-600 hover:bg-next-100 hover:text-next-900 hover:font-medium transition">
-                        <span>{{ $cat->nama_kategori }}</span>
+                        <span>{{ $cat->nama_category }}</span>
                         <i class="ph ph-caret-right text-xs text-gray-400"></i>
                     </a>
                 @endforeach

@@ -53,7 +53,7 @@
                                 <input type="checkbox" name="kategori[]" value="{{ $cat->id_category }}"
                                     {{ in_array($cat->id_category, (array) request('kategori')) ? 'checked' : '' }}
                                     class="rounded accent-next-900">
-                                <span>{{ $cat->nama_kategori }}</span>
+                                <span>{{ $cat->nama_category }}</span>
                             </label>
                             @endforeach
                         </div>

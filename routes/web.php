@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ProductController;
 
 Route::view('/admin/login', 'admin.login')->name('admin.login');
 
@@ -36,6 +38,10 @@ foreach (['dashboard', 'katalog', 'keranjang', 'pesanan', 'tagihan'] as $page) {
 Route::view('/distributor/katalog/detail', 'distributor.produk-detail');
 
 // User
+Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
+
+Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
+
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
 
