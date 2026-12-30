@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Schema;
 
 class ProfileController extends Controller
 {
@@ -28,9 +29,14 @@ class ProfileController extends Controller
     {
         $request->user()->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user = $request->user();
+        $user->fill($request->validated());
+
+        if ($user->isDirty('email') && Schema::hasColumn($user->getTable(), 'email_verified_at')) {
+            $user->email_verified_at = null;
         }
+
+        $user->save();
 
         $request->user()->save();
 
