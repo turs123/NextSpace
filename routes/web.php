@@ -8,6 +8,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\DistributorOrderController;
 
 Route::view('/admin/login', 'admin.login')->name('admin.login');
 
@@ -57,4 +58,15 @@ Route::middleware('auth')->group(function () {
     Route::patch('/cart/{id}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
     Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+});
+
+// Distributor
+Route::middleware(['auth'])->prefix('distributor')->name('distributor.')->group(function () {
+    Route::get('/orders', [DistributorOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{id}', [DistributorOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{id}/status', [DistributorOrderController::class, 'updateStatus'])->name('orders.status');
+});
+
+Route::middleware(['auth'])->prefix('api/distributor')->name('api.distributor.')->group(function () {
+    Route::get('/orders', [DistributorOrderController::class, 'apiIndex'])->name('orders.index');
 });

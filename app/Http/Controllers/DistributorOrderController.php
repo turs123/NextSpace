@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class DistributorOrderController extends Controller
+{
+    public function index(Request $request)
+    {
+        $status = $request->query('status');
+
+        $query = DB::table('orders')
+            ->leftJoin('users', 'orders.user_id', '=', 'users.id_user')
+            ->select(
+                'orders.*',
+                'users.email as customer_email'
+            )
+            ->orderByDesc('orders.created_at');
+
+        if (in_array($status, ['pending', 'paid', 'shipped', 'completed', 'cancelled'], true)) {
+            $query->where('orders.status', $status);
+        } else {
+            $status = null;
+        }
+
+        $orders = $query->get();
+
+        $summary = [
+            'total'     => DB::table('orders')->count(),
+            'pending'   => DB::table('orders')->where('status', 'pending')->count(),
+            'paid'      => DB::table('orders')->where('status', 'paid')->count(),
+            'shipped'   => DB::table('orders')->where('status', 'shipped')->count(),
+            'completed' => DB::table('orders')->where('status', 'completed')->count(),
+            'cancelled' => DB::table('orders')->where('status', 'cancelled')->count(),
+        ];
+
+        return view('distributor.orders.index', compact('orders', 'summary', 'status'));
+    }
+
+    public function show($id)
+    {
+        $order = DB::table('orders')
+            ->leftJoin('users', 'orders.user_id', '=', 'users.id_user')
+            ->where('orders.id', $id)
+            ->select('orders.*', 'users.email as customer_email')
+            ->first();
+
+        abort_if(! $order, 404);
+
+        $items = DB::table('order_details')
+            ->leftJoin('products', 'order_details.product_id', '=', 'products.id')
+            ->where('order_details.order_id', $order->id)
+            ->select('order_details.*', 'products.name as product_name')
+            ->get();
+
+        return view('distributor.orders.show', compact('order', 'items'));
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:pending,paid,shipped,completed,cancelled'],
+        ]);
+
+        $order = DB::table('orders')->where('id', $id)->first();
+        abort_if(! $order, 404);
+
+        DB::table('orders')
+            ->where('id', $id)
+            ->update([
+                'status'     => $validated['status'],
+                'updated_at' => now(),
+            ]);
+
+        return back()->with('status', 'Status pesanan berhasil diperbarui.');
+    }
+
+    public function apiIndex(Request $request)
+    {
+        $status = $request->query('status');
+        $allowedStatuses = ['pending', 'paid', 'shipped', 'completed', 'cancelled'];
+
+        $query = DB::table('orders')
+            ->leftJoin('users', 'orders.user_id', '=', 'users.id_user')
+            ->select(
+                'orders.*',
+                'users.email as customer_email'
+            )
+            ->orderByDesc('orders.created_at');
+
+        if (in_array($status, $allowedStatuses, true)) {
+            $query->where('orders.status', $status);
+        } else {
+            $status = null;
+        }
+
+        $orders = $query->paginate(15);
+
+        $summary = [
+            'total'     => DB::table('orders')->count(),
+            'pending'   => DB::table('orders')->where('status', 'pending')->count(),
+            'paid'      => DB::table('orders')->where('status', 'paid')->count(),
+            'shipped'   => DB::table('orders')->where('status', 'shipped')->count(),
+            'completed' => DB::table('orders')->where('status', 'completed')->count(),
+            'cancelled' => DB::table('orders')->where('status', 'cancelled')->count(),
+        ];
+
+        return response()->json([
+            'filter_status' => $status,
+            'summary'       => $summary,
+            'data'          => $orders,
+        ]);
+    }
+}
