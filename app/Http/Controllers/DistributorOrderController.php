@@ -145,4 +145,56 @@ class DistributorOrderController extends Controller
             'items' => $items,
         ]);
     }
+
+    public function apiUpdateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:pending,paid,shipped,completed,cancelled'],
+        ]);
+
+        $order = DB::table('orders')->where('id', $id)->first();
+
+        if (! $order) {
+            return response()->json([
+                'message' => 'Pesanan tidak ditemukan.',
+            ], 404);
+        }
+
+        $allowedTransitions = [
+            'pending'   => ['paid', 'cancelled'],
+            'paid'      => ['shipped', 'cancelled'],
+            'shipped'   => ['completed'],
+            'completed' => [],
+            'cancelled' => [],
+        ];
+
+        $nextStatus = $validated['status'];
+
+        if ($order->status !== $nextStatus && ! in_array($nextStatus, $allowedTransitions[$order->status] ?? [], true)) {
+            return response()->json([
+                'message' => "Transisi status dari {$order->status} ke {$nextStatus} tidak diizinkan.",
+            ], 422);
+        }
+
+        DB::table('orders')
+            ->where('id', $id)
+            ->update([
+                'status'     => $nextStatus,
+                'updated_at' => now(),
+            ]);
+
+        $updatedOrder = DB::table('orders')
+            ->leftJoin('users', 'orders.user_id', '=', 'users.id_user')
+            ->where('orders.id', $id)
+            ->select(
+                'orders.*',
+                'users.email as customer_email'
+            )
+            ->first();
+
+        return response()->json([
+            'message' => 'Status pesanan berhasil diperbarui.',
+            'order'   => $updatedOrder,
+        ]);
+    }
 }
