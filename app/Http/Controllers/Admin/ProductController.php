@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -81,7 +82,7 @@ class ProductController extends Controller
     }
 
     // Menampilkan halaman edit produk
-    public function edit($id)
+    public function edit(string $id)
     {
         $product = Product::findOrFail($id);
         $categories = Category::orderBy('nama_category')->get();
@@ -93,7 +94,7 @@ class ProductController extends Controller
     }
 
     // Memperbarui data produk
-    public function update(Request $request, $id)
+    public function update(Request $request, string $id)
     {
         $product = Product::findOrFail($id);
 
@@ -108,14 +109,12 @@ class ProductController extends Controller
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $validated['slug'] = \Illuminate\Support\Str::slug(
-            $validated['nama_produk']
-        ) . '-' . \Illuminate\Support\Str::slug($product->id_product);
+        $validated['slug'] = Str::slug($validated['nama_produk'])
+            . '-' . Str::slug($product->id_product);
 
         if ($request->hasFile('gambar')) {
             if ($product->gambar) {
-                \Illuminate\Support\Facades\Storage::disk('public')
-                    ->delete($product->gambar);
+                Storage::disk('public')->delete($product->gambar);
             }
 
             $validated['gambar'] = $request->file('gambar')
@@ -129,7 +128,7 @@ class ProductController extends Controller
     }
 
     // Menghapus produk
-    public function destroy($id)
+    public function destroy(string $id)
     {
         $product = Product::findOrFail($id);
 
@@ -141,12 +140,10 @@ class ProductController extends Controller
 
         // Hapus file gambar produk jika tersedia
         if ($gambar) {
-            \Illuminate\Support\Facades\Storage::disk('public')
-                ->delete($gambar);
+            Storage::disk('public')->delete($gambar);
         }
 
         return redirect('admin/produk')
             ->with('success', 'Produk berhasil dihapus!');
     }
-
 }

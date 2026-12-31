@@ -3,11 +3,12 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\UserController;
 
 // Login Admin
 Route::view('/admin/login', 'admin.login')->name('login');
 
-// Proses login sementara untuk uji tampilan
 Route::post('/admin/login', function (Request $request) {
     $request->validate([
         'email' => 'required|email',
@@ -17,27 +18,56 @@ Route::post('/admin/login', function (Request $request) {
     return redirect('/admin/dashboard');
 });
 
-// Halaman Admin lainnya
-foreach (['dashboard', 'pesanan', 'distributor', 'laporan'] as $page) {
+// Halaman Admin
+foreach (['dashboard', 'distributor', 'laporan'] as $page) {
     Route::view("/admin/$page", "admin.$page");
 }
 
-// Manajemen Produk
+// ===============================
+// ROUTING PRODUK ADMIN
+// ===============================
+
 Route::get('/admin/produk', [ProductController::class, 'index']);
-
-
-// Tambah Produk
 Route::get('/admin/produk/tambah', [ProductController::class, 'create']);
 Route::post('/admin/produk', [ProductController::class, 'store']);
-
-// Edit dan Update Produk
 Route::get('/admin/produk/{id}/edit', [ProductController::class, 'edit']);
 Route::put('/admin/produk/{id}', [ProductController::class, 'update']);
-
 Route::delete('/admin/produk/{id}', [ProductController::class, 'destroy']);
 
-// Detail Pesanan
-Route::view('/admin/pesanan/detail', 'admin.pesanan-detail');
+// ===============================
+// ROUTING PESANAN ADMIN
+// ===============================
+
+Route::get('/admin/pesanan', [OrderController::class, 'index'])
+    ->name('admin.pesanan.index');
+
+Route::get('/admin/pesanan/{id}', [OrderController::class, 'show'])
+    ->name('admin.pesanan.show');
+
+Route::put('/admin/pesanan/{id}/status', [OrderController::class, 'updateStatus'])
+    ->name('admin.pesanan.update-status');
+
+// ===============================
+// ROUTING USER ADMIN
+// ===============================
+
+Route::get('/admin/user', [UserController::class, 'index'])
+    ->name('admin.user.index');
+
+Route::get('/admin/user/tambah', [UserController::class, 'create'])
+    ->name('admin.user.create');
+
+Route::post('/admin/user', [UserController::class, 'store'])
+    ->name('admin.user.store');
+
+Route::get('/admin/user/{id}/edit', [UserController::class, 'edit'])
+    ->name('admin.user.edit');
+
+Route::put('/admin/user/{id}', [UserController::class, 'update'])
+    ->name('admin.user.update');
+
+Route::delete('/admin/user/{id}', [UserController::class, 'destroy'])
+    ->name('admin.user.destroy');
 
 // Login Distributor
 Route::view('/distributor/login', 'distributor.login');
