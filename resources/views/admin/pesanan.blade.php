@@ -106,10 +106,23 @@
                     </td>
 
                     <td class="px-4 py-3">
-                        <a href="{{ route('admin.pesanan.show', $order->id) }}"
-                           class="text-blue-600 hover:underline">
-                            Detail
-                        </a>
+                        <div class="flex items-center gap-3">
+                            <a href="{{ route('admin.pesanan.show', $order->id) }}"
+                               class="text-blue-600 hover:underline">
+                                Detail
+                            </a>
+
+                            <form action="{{ route('admin.pesanan.destroy', $order->id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Yakin ingin menghapus pesanan ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        class="text-red-600 hover:underline">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
 

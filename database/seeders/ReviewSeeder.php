@@ -11,16 +11,18 @@ class ReviewSeeder extends Seeder
     {
         DB::table('reviews')->insert([
             [
-                'user_id' => 2,
-                'product_id' => 1,
+                'id_review' => 'REV001',
+                'id_user' => '2',
+                'id_product' => 'PRD001', // Pastikan ID ini ada di ProductSeeder kamu
                 'rating' => 5,
                 'komentar' => 'Barang sesuai deskripsi, kualitas sangat bagus!',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'user_id' => 3,
-                'product_id' => 1,
+                'id_review' => 'REV002',
+                'id_user' => '3',
+                'id_product' => 'PRD001', // Pastikan ID ini ada di ProductSeeder kamu
                 'rating' => 4,
                 'komentar' => 'Pengiriman cepat dan packing rapi.',
                 'created_at' => now(),

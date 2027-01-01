@@ -11,4 +11,11 @@ class Product extends Model
     public $incrementing = false;
     protected $keyType = 'string';
     public $timestamps = false;
+
+    protected $guarded = [];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'id_category', 'id_category');
+    }
 }
