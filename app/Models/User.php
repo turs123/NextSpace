@@ -10,12 +10,28 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable([
+    'id_user',
+    'username',
+    'nama_lengkap',
+    'email',
+    'password',
+    'no_hp',
+    'alamat',
+    'foto_profil',
+    'role',
+])]
+#[Hidden(['password'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected $primaryKey = 'id_user';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
 
     /**
      * Get the attributes that should be cast.
@@ -29,11 +45,4 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-
-    protected $fillable = [
-        'name',
-        'username',
-        'email',
-        'password',
-    ];
 }

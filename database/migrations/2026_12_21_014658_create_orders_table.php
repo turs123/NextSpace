@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->string('user_id', 10);
+            $table->foreign('user_id')->references('id_user')->on('users')->onDelete('cascade');
             $table->string('order_number')->unique();
             $table->integer('total_harga');
             $table->enum('status', ['pending', 'paid', 'shipped', 'completed', 'cancelled'])->default('pending');

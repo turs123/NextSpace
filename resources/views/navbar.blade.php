@@ -1,5 +1,5 @@
 <div id="cartConfig" hidden
-     data-logged-in="{{ session()->has('username') ? '1' : '0' }}"
+     data-logged-in="{{ auth()->check() ? '1' : '0' }}"
      data-cart-url="{{ url('/cart') }}"
      data-csrf="{{ csrf_token() }}"></div>
 
@@ -68,7 +68,7 @@
                                     <span class="text-xs text-gray-500">Total Pembayaran</span>
                                     <span class="text-base font-bold text-next-900">Rp {{ number_format($cartGrandTotal, 0, ',', '.') }}</span>
                                 </div>
-                                @if (session()->has('username'))
+                                @auth
                                     <form action="{{ url('/cart/checkout') }}" method="POST">
                                         @csrf
                                         <button type="submit" name="checkout" class="w-full bg-next-900 text-white text-xs font-bold py-3 rounded-xl hover:bg-gray-800 transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
@@ -77,10 +77,10 @@
                                         </button>
                                     </form>
                                 @else
-                                    <button type="button" onclick="toggleCartPopover(); openAuthModal();" class="w-full bg-next-900 text-white text-xs font-bold py-3 rounded-xl hover:bg-gray-800 transition cursor-pointer">
+                                    <a href="{{ route('login') }}" class="block text-center w-full bg-next-900 text-white text-xs font-bold py-3 rounded-xl hover:bg-gray-800 transition">
                                         Masuk untuk Checkout
-                                    </button>
-                                @endif
+                                    </a>
+                                @endauth
                             </div>
                         @else
                             <div class="py-8 text-center">
@@ -92,27 +92,30 @@
                 </div>
             </div>
 
-            @if (session()->has('username'))
+            @auth
                 <div class="hidden md:flex items-center gap-3">
-                    @if (session('role') === 'admin')
+                    @if ((auth()->user()->role ?? null) === 'admin')
                         <a href="{{ url('/admin') }}" class="text-xs font-bold bg-next-900 text-white px-3.5 py-2 rounded-full hover:bg-gray-800 transition">
                             Admin Panel
                         </a>
                     @endif
-                    <div class="flex items-center gap-2 text-sm font-bold text-next-900 bg-next-100 px-3.5 py-1.5 rounded-full">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-sm font-bold text-next-900 bg-next-100 px-3.5 py-1.5 rounded-full hover:bg-gray-200 transition">
                         <i class="ph-fill ph-user-circle text-xl"></i>
-                        <span>{{ session('username') }}</span>
-                    </div>
-                    <a href="{{ url('/logout') }}" onclick="return confirm('Keluar dari akun?')" title="Keluar" class="text-gray-400 hover:text-red-600 transition p-1">
-                        <i class="ph ph-sign-out text-xl"></i>
+                        <span>{{ auth()->user()->username ?? auth()->user()->nama_lengkap }}</span>
                     </a>
+                    <form action="{{ route('logout') }}" method="POST" onsubmit="return confirm('Keluar dari akun?')">
+                        @csrf
+                        <button type="submit" title="Keluar" class="text-gray-400 hover:text-red-600 transition p-1 cursor-pointer">
+                            <i class="ph ph-sign-out text-xl"></i>
+                        </button>
+                    </form>
                 </div>
             @else
-                <button onclick="openAuthModal()" class="hidden md:flex items-center gap-2 text-gray-700 hover:text-next-900 font-medium transition cursor-pointer">
+                <a href="{{ route('login') }}" class="hidden md:flex items-center gap-2 text-gray-700 hover:text-next-900 font-medium transition">
                     <i class="ph ph-user-circle text-2xl"></i>
                     <span>Masuk</span>
-                </button>
-            @endif
+                </a>
+            @endauth
         </div>
     </div>
 </header>
@@ -148,66 +151,11 @@
         </div>
     </div>
 </nav>
-<div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
-    <div class="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl relative border border-gray-100 transform transition-all scale-95 opacity-0 duration-300" id="modalContainer">
-        <button onclick="closeAuthModal()" class="absolute right-5 top-5 text-gray-400 hover:text-gray-700 transition">
-            <i class="ph ph-x text-xl"></i>
-        </button>
-        <div id="modal-login" class="transition-opacity duration-300 ease-in-out opacity-100">
-            <div class="text-center mb-6">
-                <h3 class="text-2xl font-bold text-next-900">Selamat Datang</h3>
-                <p class="text-xs text-gray-400 mt-1">Masuk untuk melanjutkan belanja di NextSpace</p>
-            </div>
-            <form action="{{ url('/login') }}" method="POST">
-                @csrf
-                <div class="mb-4">
-                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Username</label>
-                    <input type="text" name="username" class="w-full bg-next-100 border border-transparent rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-400 transition" required>
-                </div>
-                <div class="mb-6">
-                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Password</label>
-                    <input type="password" name="password" class="w-full bg-next-100 border border-transparent rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-400 transition" required>
-                </div>
-                <button type="submit" class="w-full bg-next-900 text-white font-medium py-3 rounded-xl hover:bg-gray-800 transition shadow-sm">
-                    Masuk Sekarang
-                </button>
-            </form>
-            <p class="text-center text-xs text-gray-500 mt-6">
-                Belum punya akun? <button type="button" onclick="switchModalTab('register')" class="text-next-900 font-bold hover:underline">Daftar di sini</button>
-            </p>
-        </div>
-        <div id="modal-register" class="hidden transition-opacity duration-300 ease-in-out opacity-0">
-            <div class="text-center mb-6">
-                <h3 class="text-2xl font-bold text-next-900">Buat Akun Baru</h3>
-                <p class="text-xs text-gray-400 mt-1">Gabung bersama NextSpace sekarang</p>
-            </div>
-            <form action="{{ url('/register') }}" method="POST">
-                @csrf
-                <div class="mb-4">
-                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Username Baru</label>
-                    <input type="text" name="username" class="w-full bg-next-100 border border-transparent rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-400 transition" required>
-                </div>
-                <div class="mb-6">
-                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Password</label>
-                    <input type="password" name="password" class="w-full bg-next-100 border border-transparent rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-400 transition" required>
-                </div>
-                <button type="submit" class="w-full bg-next-900 text-white font-medium py-3 rounded-xl hover:bg-gray-800 transition shadow-sm">
-                    Daftar Akun
-                </button>
-            </form>
-            <p class="text-center text-xs text-gray-500 mt-6">
-                Sudah punya akun? <button type="button" onclick="switchModalTab('login')" class="text-next-900 font-bold hover:underline">Masuk</button>
-            </p>
-        </div>
-    </div>
-</div>
 <div id="loginRequiredModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
     <div id="loginRequiredContainer" class="bg-white rounded-3xl p-7 w-full max-w-sm shadow-2xl relative border border-gray-100 transform transition-all scale-95 opacity-0 duration-200 text-center">
         <button type="button" onclick="closeLoginRequiredModal()" class="absolute right-4 top-4 text-gray-400 hover:text-gray-700 transition cursor-pointer">
             <i class="ph ph-x text-xl"></i>
         </button>
-
-        
 
         <h3 class="text-xl font-bold text-next-900">Masuk Dulu, ya!</h3>
         <p class="text-xs text-gray-500 mt-2 leading-relaxed">
@@ -215,12 +163,12 @@
         </p>
 
         <div class="mt-6 flex flex-col gap-2.5">
-            <button type="button" onclick="closeLoginRequiredModal(); setTimeout(() => { openAuthModal(); switchModalTab('login'); }, 180);" class="w-full bg-next-900 text-white text-xs font-bold py-3 rounded-xl hover:bg-gray-800 transition cursor-pointer">
+            <a href="{{ route('login') }}" class="w-full bg-next-900 text-white text-xs font-bold py-3 rounded-xl hover:bg-gray-800 transition">
                 Login
-            </button>
-            <button type="button" onclick="closeLoginRequiredModal(); setTimeout(() => { openAuthModal(); switchModalTab('register'); }, 180);" class="w-full bg-next-100 text-next-900 text-xs font-bold py-3 rounded-xl hover:bg-gray-200 transition cursor-pointer">
+            </a>
+            <a href="{{ route('register') }}" class="w-full bg-next-100 text-next-900 text-xs font-bold py-3 rounded-xl hover:bg-gray-200 transition">
                 Register
-            </button>
+            </a>
         </div>
     </div>
 </div>
@@ -233,38 +181,6 @@
     </p>
 </div>
 <script>
-    const modal = document.getElementById('authModal');
-    const container = document.getElementById('modalContainer');
-    const formLogin = document.getElementById('modal-login');
-    const formRegister = document.getElementById('modal-register');
-
-    function openAuthModal() {
-        modal.classList.remove('hidden');
-        setTimeout(() => {
-            container.classList.remove('scale-95', 'opacity-0');
-            container.classList.add('scale-100', 'opacity-100');
-        }, 10);
-    }
-    function closeAuthModal() {
-        container.classList.remove('scale-100', 'opacity-100');
-        container.classList.add('scale-95', 'opacity-0');
-        setTimeout(() => modal.classList.add('hidden'), 200);
-    }
-    function switchModalTab(target) {
-        const hide = target === 'register' ? formLogin : formRegister;
-        const show = target === 'register' ? formRegister : formLogin;
-        hide.classList.remove('opacity-100');
-        hide.classList.add('opacity-0');
-        setTimeout(() => {
-            hide.classList.add('hidden');
-            show.classList.remove('hidden');
-            setTimeout(() => {
-                show.classList.remove('opacity-0');
-                show.classList.add('opacity-100');
-            }, 20);
-        }, 300);
-    }
-
     const loginRequiredModal = document.getElementById('loginRequiredModal');
     const loginRequiredContainer = document.getElementById('loginRequiredContainer');
 
