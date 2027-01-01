@@ -18,14 +18,24 @@
         <a href="{{ url('/homepage') }}" class="text-3xl font-bold text-next-900 tracking-tight shrink-0">
             NextSpace<span class="text-gray-400">.</span>
         </a>
-        <div class="flex-1 max-w-2xl hidden md:flex">
-            <div class="relative w-full">
-                <input type="text" placeholder="Cari gadget, laptop, atau komponen PC..." class="w-full bg-next-100 text-gray-700 rounded-full py-3 pl-6 pr-12 focus:outline-none focus:ring-2 focus:ring-gray-300 transition">
-                <button class="absolute right-2 top-1.5 p-2 bg-next-900 text-white rounded-full hover:bg-gray-800 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </button>
-            </div>
-        </div>
+        <form action="{{ url('/catalog') }}" method="GET" class="relative w-full flex">
+            <input
+                type="text"
+                name="q"
+                value="{{ request('q') }}"
+                placeholder="Cari gadget, laptop, atau komponen PC..."
+                class="w-full bg-next-100 text-gray-700 rounded-full py-3 pl-6 pr-12 focus:outline-none focus:ring-2 focus:ring-gray-300 transition"
+            >
+            <button
+                type="submit"
+                aria-label="Cari produk"
+                class="absolute right-2 top-1.5 p-2 bg-next-900 text-white rounded-full hover:bg-gray-800 transition cursor-pointer"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </button>
+        </form>
         <div class="flex items-center gap-5 shrink-0">
             <div class="relative" id="cartWrapper">
                 <button type="button" onclick="toggleCartPopover()" class="text-gray-700 hover:text-next-900 transition flex items-center gap-2 cursor-pointer p-1">
@@ -95,15 +105,15 @@
             @auth
                 <div class="hidden md:flex items-center gap-3">
                     @if ((auth()->user()->role ?? null) === 'admin')
-                        <a href="{{ url('/admin') }}" class="text-xs font-bold bg-next-900 text-white px-3.5 py-2 rounded-full hover:bg-gray-800 transition">
+                        <a href="{{ url('/admin/dashboard') }}" class="text-xs font-bold bg-next-900 text-white px-3.5 py-2 rounded-full hover:bg-gray-800 transition">
                             Admin Panel
                         </a>
                     @endif
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-sm font-bold text-next-900 bg-next-100 px-3.5 py-1.5 rounded-full hover:bg-gray-200 transition">
+                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 text-sm font-bold text-next-900 bg-next-100 px-3.5 py-1.5 rounded-full hover:bg-gray-200 transition">
                         <i class="ph-fill ph-user-circle text-xl"></i>
                         <span>{{ auth()->user()->username ?? auth()->user()->nama_lengkap }}</span>
                     </a>
-                    <form action="{{ route('logout') }}" method="POST" onsubmit="return confirm('Keluar dari akun?')">
+                    <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Keluar dari akun?')" class="inline">
                         @csrf
                         <button type="submit" title="Keluar" class="text-gray-400 hover:text-red-600 transition p-1 cursor-pointer">
                             <i class="ph ph-sign-out text-xl"></i>
@@ -137,7 +147,7 @@
                 <div class="border-t border-gray-100 my-1"></div>
                 @foreach ($navCategories as $cat)
                     <a href="{{ url('/catalog?kategori[]=' . $cat->id_category) }}" class="flex items-center justify-between px-5 py-2.5 text-sm text-gray-600 hover:bg-next-100 hover:text-next-900 hover:font-medium transition">
-                        <span>{{ $cat->nama_kategori }}</span>
+                        <span>{{ $cat->nama_category }}</span>
                         <i class="ph ph-caret-right text-xs text-gray-400"></i>
                     </a>
                 @endforeach

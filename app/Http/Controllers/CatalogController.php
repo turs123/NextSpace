@@ -12,6 +12,15 @@ class CatalogController extends Controller
     {
         $query = Product::query();
 
+        if ($request->filled('q')) {
+            $term = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($term) {
+                $q->where('nama_produk', 'like', "%{$term}%")
+                    ->orWhere('deskripsi', 'like', "%{$term}%")
+                    ->orWhere('brand', 'like', "%{$term}%");
+            });
+        }
+
         if ($request->filled('kategori')) {
             $kategori = (array) $request->kategori;
             $query->whereIn('id_category', $kategori);
@@ -29,10 +38,11 @@ class CatalogController extends Controller
             $query->where('harga', '<=', (int) $request->max_harga);
         }
 
-        $products = $query->get();
+        $products = $query->latest()->get();
         $categories = Category::all();
         $brands = Product::select('brand')->distinct()->whereNotNull('brand')->pluck('brand');
 
         return view('catalog', compact('products', 'categories', 'brands'));
     }
+    
 }

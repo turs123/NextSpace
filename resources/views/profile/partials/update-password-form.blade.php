@@ -9,6 +9,7 @@
         </p>
     </header>
 
+    @if (Route::has('password.update'))
     <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
         @csrf
         @method('put')
@@ -45,4 +46,9 @@
             @endif
         </div>
     </form>
+    @else
+    <p class="mt-4 text-sm text-gray-500">
+        Fitur ganti password belum diaktifkan.
+    </p>
+    @endif
 </section>

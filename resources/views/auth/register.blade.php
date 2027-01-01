@@ -23,10 +23,17 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- No HP -->
+        <div class="mt-4">
+            <x-input-label for="no_hp" :value="__('No. HP')" />
+            <x-text-input id="no_hp" class="block mt-1 w-full" type="text" name="no_hp" :value="old('no_hp')" autocomplete="tel" />
+            <x-input-error :messages="$errors->get('no_hp')" class="mt-2" />
+        </div>
+
         <!-- Alamat -->
         <div class="mt-4">
             <x-input-label for="alamat" :value="__('Alamat')" />
-            <x-text-input id="alamat" class="block mt-1 w-full" type="text" name="alamat" :value="old('alamat')" required autocomplete="street-address" />
+            <textarea id="alamat" name="alamat" rows="3" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>{{ old('alamat') }}</textarea>
             <x-input-error :messages="$errors->get('alamat')" class="mt-2" />
         </div>
 
