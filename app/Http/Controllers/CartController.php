@@ -28,6 +28,9 @@ class CartController extends Controller
                 if ($qtySekarang < $prod->stok) {
                     $cart[$id] = $qtySekarang + 1;
                     session()->put('cart', $cart);
+                    session()->flash('success', 'Produk berhasil ditambahkan ke keranjang!');
+                } else {
+                    session()->flash('error', 'Stok produk tidak mencukupi.');
                 }
             }
         }
@@ -41,6 +44,7 @@ class CartController extends Controller
                     unset($cart[$id]);
                 }
                 session()->put('cart', $cart);
+                session()->flash('success', 'Jumlah produk di keranjang diperbarui.');
             }
         }
 
@@ -61,7 +65,7 @@ class CartController extends Controller
         $user = Auth::user();
 
         if (empty($cart) || !$user) {
-            return back()->with('error', 'Keranjang masih kosong.');
+            return back()->with('error', 'Keranjang kosong atau Anda belum login.');
         }
 
         $grandTotal = 0;
@@ -82,7 +86,7 @@ class CartController extends Controller
         }
 
         if (empty($items)) {
-            return back()->with('error', 'Stok produk tidak mencukupi.');
+            return back()->with('error', 'Stok produk tidak mencukupi untuk checkout.');
         }
 
         $userId = $user->id_user ?? $user->user_id ?? $user->id;
@@ -95,7 +99,7 @@ class CartController extends Controller
 
         $catatan = $request->input('catatan');
 
-        DB::transaction(function () use (
+        $orderNumber = DB::transaction(function () use (
             $userId,
             $grandTotal,
             $items,
@@ -110,7 +114,7 @@ class CartController extends Controller
             $now = now();
 
             $orderId = DB::table('orders')->insertGetId([
-                'user_id' => (string) $userId,
+                'id_user' => (string) $userId,
                 'order_number' => $orderNumber,
                 'total_harga' => $grandTotal,
                 'status' => 'pending',
@@ -122,11 +126,11 @@ class CartController extends Controller
             ]);
 
             foreach ($items as $item) {
-                $productId = $item['product']->id ?? $item['product']->id_product;
+                $productId = $item['product']->id_product ?? $item['product']->id;
 
                 DB::table('order_details')->insert([
                     'order_id' => $orderId,
-                    'product_id' => $productId,
+                    'id_product' => $productId,
                     'qty' => $item['qty'],
                     'harga_satuan' => $item['harga_satuan'],
                     'subtotal' => $item['subtotal'],
@@ -136,10 +140,12 @@ class CartController extends Controller
 
                 $item['product']->decrement('stok', $item['qty']);
             }
+
+            return $orderNumber;
         });
 
         session()->forget('cart');
 
-        return back()->with('success', 'Checkout berhasil!');
+        return back()->with('success', 'Checkout berhasil! Pesanan ' . $orderNumber . ' telah dibuat.');
     }
 }
