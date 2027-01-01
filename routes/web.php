@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/homepage', function () {
@@ -13,9 +17,55 @@ Route::get('/homepage', function () {
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{id}', [ProductController::class, 'show'])->name('products.show');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::view('/admin/login', 'admin.login')->name('admin.login');
+
+Route::post('/admin/login', function (Request $request) {
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required'
+    ]);
+
+    return redirect('/admin/dashboard');
+});
+
+foreach (['dashboard', 'distributor', 'laporan'] as $page) {
+    Route::view("/admin/$page", "admin.$page");
+}
+
+Route::get('/admin/produk', [AdminProductController::class, 'index']);
+Route::get('/admin/produk/tambah', [AdminProductController::class, 'create']);
+Route::post('/admin/produk', [AdminProductController::class, 'store']);
+Route::get('/admin/produk/{id}/edit', [AdminProductController::class, 'edit']);
+Route::put('/admin/produk/{id}', [AdminProductController::class, 'update']);
+Route::delete('/admin/produk/{id}', [AdminProductController::class, 'destroy']);
+
+Route::get('/admin/pesanan', [OrderController::class, 'index'])
+    ->name('admin.pesanan.index');
+Route::get('/admin/pesanan/{id}', [OrderController::class, 'show'])
+    ->name('admin.pesanan.show');
+Route::put('/admin/pesanan/{id}/status', [OrderController::class, 'updateStatus'])
+    ->name('admin.pesanan.update-status');
+
+Route::get('/admin/user', [UserController::class, 'index'])
+    ->name('admin.user.index');
+Route::get('/admin/user/tambah', [UserController::class, 'create'])
+    ->name('admin.user.create');
+Route::post('/admin/user', [UserController::class, 'store'])
+    ->name('admin.user.store');
+Route::get('/admin/user/{id}/edit', [UserController::class, 'edit'])
+    ->name('admin.user.edit');
+Route::put('/admin/user/{id}', [UserController::class, 'update'])
+    ->name('admin.user.update');
+Route::delete('/admin/user/{id}', [UserController::class, 'destroy'])
+    ->name('admin.user.destroy');
+
+Route::view('/distributor/login', 'distributor.login');
+
+foreach (['dashboard', 'katalog', 'keranjang', 'pesanan', 'tagihan'] as $page) {
+    Route::view("/distributor/$page", "distributor.$page");
+}
+
+Route::view('/distributor/katalog/detail', 'distributor.produk-detail');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
