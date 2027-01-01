@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\DistributorOrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
@@ -17,7 +18,6 @@ Route::get('/homepage', function () {
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{id}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
-
 Route::view('/admin/login', 'admin.login')->name('admin.login');
 
 Route::post('/admin/login', function (Request $request) {
@@ -86,6 +86,19 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function () {
         return view('admin');
     })->name('index');
+});
+
+Route::middleware(['auth'])->prefix('distributor')->name('distributor.')->group(function () {
+    Route::get('/orders', [DistributorOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{id}', [DistributorOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{id}/status', [DistributorOrderController::class, 'updateStatus'])->name('orders.status');
+});
+
+Route::middleware(['auth'])->prefix('api/distributor')->name('api.distributor.')->group(function () {
+    Route::get('/orders', [DistributorOrderController::class, 'apiIndex'])->name('orders.index');
+    Route::get('/orders/summary', [DistributorOrderController::class, 'apiSummary'])->name('orders.summary');
+    Route::get('/orders/{id}', [DistributorOrderController::class, 'apiShow'])->name('orders.show');
+    Route::patch('/orders/{id}/status', [DistributorOrderController::class, 'apiUpdateStatus'])->name('orders.status');
 });
 
 require __DIR__.'/auth.php';
