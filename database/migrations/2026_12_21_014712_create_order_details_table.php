@@ -11,7 +11,8 @@ return new class extends Migration
         Schema::create('order_details', function (Blueprint $table) {
             $table->id();
             $table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
-            $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
+            $table->string('id_product', 10);
+            $table->foreign('id_product')->references('id_product')->on('products')->onDelete('cascade');
             $table->integer('qty');
             $table->integer('harga_satuan');
             $table->integer('subtotal');
