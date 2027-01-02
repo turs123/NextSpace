@@ -55,4 +55,14 @@ class OrderController extends Controller
             ->route('admin.pesanan.show', $id)
             ->with('success', 'Status pesanan berhasil diperbarui.');
     }
+
+public function destroy($id)
+{
+    $order = \App\Models\Order::findOrFail($id);
+    $order->delete();
+
+    return redirect()->route('admin.pesanan.index')
+        ->with('success', 'Pesanan berhasil dihapus.');
+}
+
 }

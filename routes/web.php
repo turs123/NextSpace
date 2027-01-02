@@ -33,9 +33,11 @@ Route::post('/admin/login', function (Request $request) {
     return redirect('/admin/dashboard');
 });
 
-foreach (['dashboard', 'distributor', 'laporan'] as $page) {
+foreach (['dashboard', 'laporan'] as $page) {
     Route::view("/admin/$page", "admin.$page");
 }
+
+Route::get('/admin/distributor', [UserController::class, 'index']);
 
 Route::get('/admin/produk', [AdminProductController::class, 'index']);
 Route::get('/admin/produk/tambah', [AdminProductController::class, 'create']);
@@ -50,6 +52,8 @@ Route::get('/admin/pesanan/{id}', [OrderController::class, 'show'])
     ->name('admin.pesanan.show');
 Route::put('/admin/pesanan/{id}/status', [OrderController::class, 'updateStatus'])
     ->name('admin.pesanan.update-status');
+Route::delete('/admin/pesanan/{id}', [OrderController::class, 'destroy'])
+    ->name('admin.pesanan.destroy');
 
 Route::get('/admin/user', [UserController::class, 'index'])
     ->name('admin.user.index');

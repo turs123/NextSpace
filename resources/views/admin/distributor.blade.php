@@ -1,7 +1,10 @@
 @extends('layouts.admin')
 @section('title', 'Data Distributor')
 @section('actions')
-    <button class="rounded-md bg-[#1D4ED8] px-4 py-2 font-medium text-white">+ Tambah Distributor</button>
+    <a href="{{ route('admin.user.create') }}"
+       class="rounded-md bg-[#1D4ED8] px-4 py-2 font-medium text-white">
+        + Tambah Distributor
+    </a>
 @endsection
 
 @section('content')
