@@ -146,6 +146,6 @@ class CartController extends Controller
 
         session()->forget('cart');
 
-        return back()->with('success', 'Checkout berhasil! Pesanan ' . $orderNumber . ' telah dibuat.');
+        return redirect()->route('payment.pay', $orderNumber);
     }
 }

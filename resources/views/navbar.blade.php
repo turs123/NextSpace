@@ -109,10 +109,26 @@
                             Admin Panel
                         </a>
                     @endif
-                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 text-sm font-bold text-next-900 bg-next-100 px-3.5 py-1.5 rounded-full hover:bg-gray-200 transition">
-                        <i class="ph-fill ph-user-circle text-xl"></i>
-                        <span>{{ auth()->user()->username ?? auth()->user()->nama_lengkap }}</span>
-                    </a>
+                    <div class="relative group">
+                        <button type="button" class="flex items-center gap-2 text-sm font-bold text-next-900 bg-next-100 px-3.5 py-1.5 rounded-full hover:bg-gray-200 transition cursor-pointer">
+                            <i class="ph-fill ph-user-circle text-xl"></i>
+                            <span>{{ auth()->user()->username ?? auth()->user()->nama_lengkap }}</span>
+                            <i class="ph ph-caret-down text-xs text-gray-500 group-hover:rotate-180 transition-transform duration-200"></i>
+                        </button>
+
+                        <div class="absolute right-0 top-full pt-2 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                            <div class="bg-white text-gray-800 rounded-2xl shadow-xl border border-gray-100 py-2">
+                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-next-100 hover:text-next-900 hover:font-medium transition">
+                                    <i class="ph ph-user text-lg text-gray-500"></i>
+                                    <span>Profil</span>
+                                </a>
+                                <a href="{{ route('orders.index') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-next-100 hover:text-next-900 hover:font-medium transition">
+                                    <i class="ph ph-package text-lg text-gray-500"></i>
+                                    <span>Pesanan</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                     <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Keluar dari akun?')" class="inline">
                         @csrf
                         <button type="submit" title="Keluar" class="text-gray-400 hover:text-red-600 transition p-1 cursor-pointer">

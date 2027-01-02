@@ -8,11 +8,15 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DistributorOrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Http\Request;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/homepage', function () {
-    return view('landingpage');
+    $featuredProducts = Product::latest()->take(4)->get();
+
+    return view('landingpage', compact('featuredProducts'));
 })->name('home');
 
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
@@ -100,5 +104,10 @@ Route::middleware(['auth'])->prefix('api/distributor')->name('api.distributor.')
     Route::get('/orders/{id}', [DistributorOrderController::class, 'apiShow'])->name('orders.show');
     Route::patch('/orders/{id}/status', [DistributorOrderController::class, 'apiUpdateStatus'])->name('orders.status');
 });
+
+Route::get('/payment/{orderNumber}', [PaymentController::class, 'pay'])->name('payment.pay');
+Route::get('/payment/{orderNumber}/success', [PaymentController::class, 'success'])->name('payment.success');
+
+Route::get('/orders', [PaymentController::class, 'orders'])->name('orders.index');
 
 require __DIR__.'/auth.php';
